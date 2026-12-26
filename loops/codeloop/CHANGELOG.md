@@ -4,6 +4,16 @@
 
 ## 未发布
 
+- **本机网络**。两端可独立于个人偏好按需读取[本机环境](docs/installation.md#本机环境)。已有个人安装用 `--upgrade` 更新指南，私有记录由使用者迁移。
+
+- **命令行代理**。升级后 `workflow-api` 支持 [HTTPS_PROXY 和 NO_PROXY](docs/api.md#命令行代理)。已有环境变量会生效，未设置时仍直连。
+
+- **Codex 旧会话命名**。旧主会话首次接入 CodeLoop 时可按[命名规则](adapters/codex/AGENTS.md#首轮与宿主)补改一次默认标题，保留自定标题。已有安装用 `--upgrade` 刷新，升级本身不触发改名。
+
+- **独审与重验范围**。升级后按[阻断判据](modes/review.md#classify-and-report-findings)区分交付风险和非阻断建议，Root 核实影响后判断[是否追加独审](core/agent_selection.md#是否追加独审)。[按阶段重验](core/engineering.md#minimal-execution-path)保留有效回执，无需新增配置。
+
+- **编码与独审修复**。升级后双端按[同一标准](core/agent_selection.md#是否委派)分派复杂实现，Antigravity 在开工前判断主会话是否适合。[独审修复](core/agent_selection.md#独审修复)增加返工升级和边界反例要求。沿用原有授权与审查轮次，已有安装用 `--upgrade` 刷新。
+
 - **LoopStack 接入**。从仓库根运行安装器。安装副本位于 `.loopstack/current/`，三个可选 Skill 统一使用 `codeloop-` 前缀。参见[使用案例](examples/README.md)。
 
 - **等待与调试**。升级后，长任务连续没有新进展时延长等待或改等通知。接续时复用仍适用的命令和工具链。调试先缩小复现范围，修复后仍按原约定验收。无需更改配置。

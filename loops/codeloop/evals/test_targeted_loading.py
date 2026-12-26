@@ -149,7 +149,9 @@ class TargetedLoadingTests(TestCase):
             (entry, "「默认场景与优先级路由」", probe.GEMINI, "## 默认场景与优先级路由", "## 调用限制"),
             (entry, "「成功用例的复用」至「重复动作的沉淀与告知」", "core/project_workflow.md",
              "## 成功用例的复用", "## 持续维护与接入完成"),
-            (entry, "「独立审查的执行」", probe.COLLAB, "## 独立审查的执行", "## 失败与升级"),
+            (entry, "独审后修复同取「独立审查的执行」", probe.COLLAB, "## 独立审查的执行", "## 失败与升级"),
+            (texts[probe.GEMINI], "「独审修复」", probe.COLLAB, "### 独审修复", "## 失败与升级"),
+            (texts[probe.GEMINI], "「主会话选模」", probe.GEMINI, "## 主会话选模", "## 配额、异常与回退规则"),
             (texts[probe.GEMINI], "「Sol 专项启动」", probe.GEMINI, "## Sol 专项启动", "## 项目 API 执行"),
         ):
             with self.subTest(label=label):

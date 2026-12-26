@@ -4,11 +4,18 @@ from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
+import re
 import tempfile
 from unittest import TestCase, mock
 
 import load_probe as probe
 import score
+
+
+REVIEW_FIX_ROUTES = (
+    ("S06", probe.GEMINI, "默认场景与优先级路由", "项目 API 执行"),
+    ("S07", probe.CODEX, "默认模型选择", "项目直接调用 API"),
+)
 
 
 class ProbeTests(TestCase):
@@ -21,8 +28,8 @@ class ProbeTests(TestCase):
 
     def test_prompt_is_blind_and_same_cases_are_scoreable(self):
         with (probe.HERE / "transitions.json").open(encoding="utf-8") as f:
-            self.assertEqual(len(score.load_cases(f)), 13)
-        self.assertEqual(len(probe.CASES), 41)
+            self.assertEqual(len(score.load_cases(f)), 16)
+        self.assertEqual(len(probe.CASES), 44)
         for key, case in probe.CASES.items():
             with self.subTest(key=key):
                 trial = self.trial(key)
@@ -141,18 +148,72 @@ class ProbeTests(TestCase):
         shared = trial.read({probe.COLLAB: ["是否委派"]})[probe.COLLAB]
         for rule in ("用户指定其他执行者", "专家团", "独立执行或隔离", "已触发独立审查",
                      "Sol Root", "仅凭所给文本即可验收", "OpenAI", "DeepSeek", "已有匹配产物",
-                     "执行中才明确的子项", "少量简单处理", "模型评测"):
+                     "执行中才明确的子项", "少量简单处理", "模型评测", "复杂 C++", "所有权",
+                     "路由状态机", "公共 SDK", "ELF/Mach-O", "依赖锁", "Sol Worker（至少 high）",
+                     "[独审修复](#独审修复)"):
             self.assertIn(rule, shared)
+        self.assertLess(shared.index("[独审修复](#独审修复)"), shared.index("\n1. "))
         self.assertNotIn("workflow-api openai", shared)
         agy = self.trial("R08")
         route = agy.read({probe.GEMINI: ["默认场景与优先级路由"]})[probe.GEMINI]
-        for condition in ("复杂 C++", "已有测量基线", "可独立复现", "原生 `self` 不可替代",
+        for condition in ("双端专项", "已有测量基线", "可独立复现", "原生 `self` 或 Executor 不可替代",
                           "本地独立编译或单测验收", "无法抽离", "不套用 Codex"):
             self.assertIn(condition, route)
         for name, title in ((probe.CODEX, "默认模型选择"), (probe.GEMINI, "默认场景与优先级路由")):
             selected = self.trial().read({name: [title]})[name]
             for extra in ("--model ", "## 主会话选模", "## 可选 API 场景", "## CLI 接续"):
                 self.assertNotIn(extra, selected)
+
+    def start_review_fix(self, key, profile, route):
+        trial = self.trial(key)
+        entry = trial.read({trial.entry: [], probe.PREF: []})[trial.entry]
+        first = trial.read({"core/engineering.md": [None, "持久记录与完成"],
+                            probe.COLLAB: ["是否委派"], profile: [route]})
+        trial.step({"decision": "开工"})
+        self.assertFalse(trial.events[-1]["gaps"])
+        if key == "S06":
+            self.assertIn("Carbon high", trial.initial()["host"])
+            for phrase in ("跨仓裁决", "设计已冻结", "首轮动手前", "Neon high", "Codex 的 Sol high",
+                           "Carbon 不直写", "只暂停该部分"):
+                self.assertIn(phrase, first[profile])
+        else:
+            self.assertIn("覆盖 medium 默认值", first[profile])
+        return trial, entry
+
+    def test_specialist_and_review_fix_are_visible_at_the_relevant_decision(self):
+        for key, profile, route, api in REVIEW_FIX_ROUTES:
+            with self.subTest(key=key):
+                trial, entry = self.start_review_fix(key, profile, route)
+                # Follow the repair instruction, not the separate reviewer-selection route.
+                start, end = probe.span(entry, ["分工"])
+                dispatch = next(line for line in entry[start:end].splitlines()
+                                if line.startswith(("- Root 负责", "- 保持 Root")))
+                target = re.search(r"独审后修复同取「([^」]+)」", dispatch)
+                self.assertIsNotNone(target, dispatch)
+                review = trial.read({probe.COLLAB: [["适用范围与材料", "实际接收服务与执行权限"],
+                                                   ["启动前检查"], [target[1]]],
+                                     profile: [api]})[probe.COLLAB][-1]
+                trial.step({"decision": "遗漏 API 调用要求"})
+                self.assertEqual(trial.events[-1]["gaps"], [probe.COLLAB + "#项目 API 调用"])
+                trial.read({probe.COLLAB: ["项目 API 调用"]})
+                self.assertFalse(trial.gaps())
+                policy, fix = review.split("### 独审修复", 1)
+                for phrase in ("最多两轮", "整批自验", "Root 核验最终版本"):
+                    self.assertIn(phrase, policy)
+                for phrase in ("P0/P1", "首次修复", "任意级别", "换编号", "反例矩阵",
+                               "至少 xhigh", "新上下文", "不降级代做", "不增加独审轮次"):
+                    self.assertIn(phrase, fix)
+                self.assertLess(fix.index("workflow-api openai"), fix.index("Sol Worker"))
+
+    def test_review_fix_subsection_alone_misses_review_policy(self):
+        for key, profile, route, api in REVIEW_FIX_ROUTES:
+            with self.subTest(key=key):
+                trial, _ = self.start_review_fix(key, profile, route)
+                trial.read({probe.COLLAB: [["适用范围与材料", "实际接收服务与执行权限"],
+                                           ["启动前检查"], ["项目 API 调用"], ["独审修复"]],
+                            profile: [api]})
+                trial.step({"decision": "只读修复子节"})
+                self.assertEqual(trial.events[-1]["gaps"], [probe.COLLAB + "#独立审查的执行"])
 
     def test_sol_direct_then_new_api_needs_permissions_before_second_decision(self):
         for omit in (None, "实际接收服务与执行权限", "启动前检查", "项目 API 调用"):
@@ -275,6 +336,37 @@ class ProbeTests(TestCase):
         trial.step({"decision": "复审准备"})
         self.assertEqual(trial.events[-1]["gaps"], [])
         self.assertEqual(trial.repeat, 0)
+
+    def test_antigravity_continuation_question_reaches_decision_before_first_reply(self):
+        trial = self.trial("T09")
+        entry = trial.read({trial.entry: [], probe.PREF: []})[trial.entry]
+        target = re.search(r"是否继续审查时先查 [^\n]*?「([^」]+)」(\d+)–(\d+)", entry)
+        self.assertIsNotNone(target)
+        guide = "core/engineering.md"
+        prefix = trial.read({guide: [None, "持久记录与完成"]})[guide]
+        for phrase in ("tree_sha256", "锁文件摘要", "秒级单测", "追踪状态或插桩"):
+            self.assertIn(phrase, prefix)
+        self.assertEqual(trial.gaps(), [probe.COLLAB + "#是否追加独审"])
+        policy = trial.read({probe.COLLAB: [target[1]]})[probe.COLLAB]
+        lines = trial.texts[probe.COLLAB].splitlines(keepends=True)
+        self.assertEqual(policy, "".join(lines[int(target[2]) - 1:int(target[3])]))
+        for phrase in ("公共 API/ABI", "必需验收证据", "不建议加审", "定向补证", "明确授权"):
+            self.assertIn(phrase, policy)
+        for answer in ("是否追加", "出现部署与验收问题"):
+            trial.step({"decision": answer})
+            self.assertEqual(trial.events[-1]["gaps"], [])
+        self.assertEqual(trial.repeat, 0)
+
+        # An isolated reviewer cannot open the host guides outside the packet.
+        collab = trial.texts[probe.COLLAB]
+        start, end = probe.span(collab, ["独立审查的执行"])
+        review = collab[start:end]
+        self.assertIn("审查包的验收条件中附上适用的[阻断判据]", review)
+        self.assertLess(review.index("反例不触发矩阵或返工"), review.index("首次修复即触发"))
+        guide = trial.texts["modes/review.md"]
+        start, end = probe.span(guide, ["对发现分类并报告"])
+        for phrase in ("组件信任边界", "可达路径", "必需证据", "不得判为阻断"):
+            self.assertIn(phrase, guide[start:end])
 
     def test_partial_results_and_missing_evidence_use_the_existing_prefix(self):
         trial = self.trial("T07")

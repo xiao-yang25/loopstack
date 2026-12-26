@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import stat
 import sys
+from urllib.parse import urlsplit
+from urllib.request import getproxies_environment, proxy_bypass_environment
 
 
 PROVIDERS = {
@@ -89,11 +91,34 @@ def build_request(provider, model, effort, prompt, max_tokens):
     return request
 
 
+def proxy_for(host):
+    """Use only process settings. Never fall back to direct on a proxy error."""
+    proxies = getproxies_environment()
+    raw = proxies.get("https")
+    if not raw or proxy_bypass_environment(f"{host}:443", proxies):
+        return None
+    # Constrain the authority before parsing. No userinfo, paths or control characters.
+    if not re.fullmatch(r"http://(?:[a-z0-9_.-]+|\[[a-f0-9:.]+\])(?::[0-9]+)?/?", raw, re.I | re.ASCII):
+        raise APIError("invalid_proxy")
+    try:
+        proxy = urlsplit(raw)
+        port = proxy.port
+    except ValueError:
+        raise APIError("invalid_proxy") from None
+    if port == 0:
+        raise APIError("invalid_proxy")
+    return proxy.hostname, port or 80
+
+
 def post(provider, request, key, timeout):
     host, path, *_ = PROVIDERS[provider]
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     try:
-        with closing(http.client.HTTPSConnection(host, timeout=timeout)) as connection:
+        proxy = proxy_for(host)
+        endpoint = proxy or (host,)
+        with closing(http.client.HTTPSConnection(*endpoint, timeout=timeout)) as connection:
+            if proxy:
+                connection.set_tunnel(host, 443)
             connection.request("POST", path, json.dumps(request).encode("utf-8"), headers)
             response = connection.getresponse()
             if not 200 <= response.status < 300:

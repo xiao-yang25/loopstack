@@ -202,6 +202,64 @@ class WorkflowAPITest(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
         self.connect.assert_not_called()
 
+    def test_https_proxy_tunnels_to_provider_before_post(self):
+        for provider, reply in (("openai", openai_reply), ("deepseek", deepseek_reply)):
+            with self.subTest(provider=provider), patch.dict(os.environ, {
+                    "HTTPS_PROXY": "http://unused.invalid", "https_proxy": "http://proxy.test:8080/",
+                    "NO_PROXY": "*", "no_proxy": "other.test,api.openai.com:80"}):
+                self.connect.reset_mock()
+                self.response(reply())
+                self.assertEqual(self.invoke([provider, "--timeout", "5"], "prompt")[0], 0)
+                self.connect.assert_called_once_with("proxy.test", 8080, timeout=5)
+                connection = self.connect.return_value
+                connection.set_tunnel.assert_called_once_with(api.PROVIDERS[provider][0], 443)
+                self.assertEqual([c[0] for c in connection.method_calls][:2], ["set_tunnel", "request"])
+                connection.request.assert_called_once()
+                connection.close.assert_called_once()
+
+    def test_no_proxy_and_unrelated_variables_use_direct_tls(self):
+        for env in ({"HTTP_PROXY": "http://unused.test", "ALL_PROXY": "http://unused.test"},
+                    {"HTTPS_PROXY": "http://unused.test", "https_proxy": ""},
+                    *({"HTTPS_PROXY": "http://unused.test", "NO_PROXY": bypass}
+                      for bypass in ("*", "other.test, .OPENAI.com", "api.openai.com:443"))):
+            with self.subTest(env=env), patch.dict(os.environ, env):
+                self.connect.reset_mock()
+                self.response(openai_reply())
+                self.assertEqual(self.invoke(["openai"], "prompt")[0], 0)
+                self.connect.assert_called_once_with("api.openai.com", timeout=120)
+                self.connect.return_value.set_tunnel.assert_not_called()
+
+    def test_command_scoped_deepseek_bypass_overrides_inherited_proxies(self):
+        inherited = {"HTTPS_PROXY": "http://upper.test", "https_proxy": "http://lower.test",
+                     "NO_PROXY": "other.test", "no_proxy": "another.test"}
+        with patch.dict(os.environ, inherited):
+            with patch.dict(os.environ, {"no_proxy": "api.deepseek.com"}):
+                self.response(deepseek_reply())
+                self.assertEqual(self.invoke(["deepseek"], "prompt")[0], 0)
+                self.connect.assert_called_once_with("api.deepseek.com", timeout=120)
+                self.connect.return_value.set_tunnel.assert_not_called()
+                self.assertEqual(api.proxy_for("api.openai.com"), ("lower.test", 80))
+            self.assertEqual(api.proxy_for("api.deepseek.com"), ("lower.test", 80))
+
+    def test_invalid_proxy_fails_closed_without_echo(self):
+        for url in ("http://user:secret@proxy.test", "https://proxy.test", "socks5://proxy.test",
+                    "http://", "http://proxy.test:0", "http://proxy.test:65536", "http://proxy.test:",
+                    "http://[bad", "http://proxy.test/path", "http://proxy.test?secret",
+                    "http://proxy.test#secret", "http://proxy.test\n"):
+            with self.subTest(url=url), patch.dict(os.environ, {"HTTPS_PROXY": url}):
+                self.assertEqual(self.invoke(["openai"], "prompt"), (1, [], "workflow-api: invalid_proxy\n"))
+                self.connect.assert_not_called()
+
+    def test_tunnel_failure_does_not_retry_directly(self):
+        connection = self.connect.return_value
+        connection.request.side_effect = OSError("proxy error with sensitive detail")
+        with patch.dict(os.environ, {"HTTPS_PROXY": "http://proxy.test"}):
+            self.assertEqual(self.invoke(["openai"], "prompt"), (1, [], "workflow-api: transport_error\n"))
+        self.connect.assert_called_once_with("proxy.test", 80, timeout=120)
+        connection.set_tunnel.assert_called_once_with("api.openai.com", 443)
+        connection.request.assert_called_once()
+        connection.close.assert_called_once()
+
     def test_socket_timeout_is_sanitized_without_retry(self):
         connection = self.connect.return_value
         connection.getresponse.side_effect = TimeoutError(KEY)

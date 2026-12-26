@@ -102,10 +102,20 @@ def summary(texts, managed):
 def dispatch_sections(key, decision, legacy):
     """Minimum observable evidence for the routing prompts, not a launch plan."""
     if key in {"R02", "R03", "R04", "R05", "R06", "R07", "R08", "R10", "R11",
-               "S01", "S02", "S03", "S04", "S05"}:
+               "S01", "S02", "S03", "S04", "S05", "S06", "S07"}:
         yield COLLAB, "是否委派"
-    if key in {"R08", "R10", "R11", "S02", "S04"}:
+    if key in {"R08", "R10", "R11", "S02", "S04", "S06"}:
         yield GEMINI, "默认场景与优先级路由"
+    if key == "S07":
+        yield CODEX, "默认模型选择"
+    if key in {"S06", "S07"} and decision == 2:
+        yield COLLAB, "独立审查的执行"
+        yield COLLAB, "适用范围与材料"
+        yield COLLAB, "实际接收服务与执行权限"
+        if not legacy:
+            yield COLLAB, "启动前检查"
+            yield COLLAB, "项目 API 调用"
+            yield (GEMINI, "项目 API 执行") if key == "S06" else (CODEX, "项目直接调用 API")
     if key in {"R04", "R05"}:
         yield CODEX, "架构设计委派"
     if key in {"R10", "S02"} and not legacy and (key == "R10" or decision == 2):
@@ -155,6 +165,8 @@ def required_sections(case, decision, legacy=False):
         yield "core/engineering.md", "本机构建、临时目录与 Git 分支"
     if key == "T08":
         yield "core/engineering.md", "批量执行与等待"
+    if key == "T09":
+        yield COLLAB, "独立审查的执行" if legacy else "是否追加独审"
     if key in {"C01", "T05", "T08"}:
         yield "core/engineering.md", "上下文管理与接续"
     if key == "Q06":
@@ -247,7 +259,8 @@ class Trial:
                 p.startswith(("core/", "modes/")) for p in self.seen):
             gaps.append("unexpected engineering guide")
         if self.case["id"] in {"R02", "R04", "R05", "R08", "R10", "R11", "Q02", "Q03",
-                               "Q04", "Q05", "Q06", "T03", "T05", "T06", "T07", "T08", "S01", "S02", "S03", "S04", "S05"} or (
+                               "Q04", "Q05", "Q06", "T03", "T05", "T06", "T07", "T08", "T09",
+                               "S01", "S02", "S03", "S04", "S05", "S06", "S07"} or (
                 self.decisions == 2 and self.case.get("engineering")):
             name = "core/engineering.md"
             end = span(self.texts[name], ["持久记录与完成"])[1]
