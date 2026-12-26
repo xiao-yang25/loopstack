@@ -1,0 +1,81 @@
+{
+  "revision": "cc2cb67293d7a98557ba5906bcbbe4bbb54745f6",
+  "files": {
+    "adapters/antigravity/AGENTS.md": {
+      "chars": 6694,
+      "sha256": "7e7cd4a5598e4a02bf4c3842702c4dc3edbf10ba021aee4096358bc4d91ad858"
+    },
+    "adapters/antigravity/model_profiles.md": {
+      "chars": 7371,
+      "sha256": "bc848a29c0d060be85f1ebcbbd934cb7783cb0657962b7e9cbd9ca61d232e86d"
+    },
+    "adapters/codex/AGENTS.md": {
+      "chars": 5062,
+      "sha256": "1badd6f0db64fab96d1d1ddda61ebc50354b0e6bcd216910138448c1d630eb1c"
+    },
+    "adapters/codex/model_profiles.md": {
+      "chars": 9195,
+      "sha256": "38fce8d248add6b8682b3ea9d8079558bff0c87c677283745ec2f0f5b930b849"
+    },
+    "adapters/qoder/worker.md": {
+      "chars": 554,
+      "sha256": "65c9c0b8dcf04350a5a5fbfface4178e724e8de9006df00f6289474286ed86ab"
+    },
+    "core/agent_selection.md": {
+      "chars": 9825,
+      "sha256": "d46256d8655959db6ac0696d44463844a1ff9b21094b5215e00cbf6e3c6c3f92"
+    },
+    "core/engineering.md": {
+      "chars": 13009,
+      "sha256": "d61b1840e78f9142ae38dc5d4d638bd2134ed264491e76b030edc02060cfc424"
+    },
+    "core/project_iteration.md": {
+      "chars": 3732,
+      "sha256": "77d9d763017485b4e11e1dff4857d382e3c78de20f6902d4ca2912ad729a2ea6"
+    },
+    "core/project_workflow.md": {
+      "chars": 10335,
+      "sha256": "e5e65dd52d4603f2388cc7c108da6be3a8abcaf6d271e76b4e6d19ee5754729e"
+    },
+    "evals/cases.yaml": {
+      "chars": 5957,
+      "sha256": "fad886abe19d37ef77db3c4eefbeee7deda58a167c7cfd15cb512f75b7a11953"
+    },
+    "evals/instruction.txt": {
+      "chars": 241,
+      "sha256": "5ec826ce9b54af3006a0018410d6dadfabb4a953fa9207dfca68499a5829a15c"
+    },
+    "evals/loads.json": {
+      "chars": 2340,
+      "sha256": "16754b8423c1710d040e246bd786221e72766313da88933be7e85bb134354baf"
+    },
+    "evolution/workflow_evolution.md": {
+      "chars": 4749,
+      "sha256": "adfe4c67bed1381ea1164194ee44f679b7807fa1ac86acda81ce9a73967ce680"
+    },
+    "modes/coding.md": {
+      "chars": 5377,
+      "sha256": "1b7d111c2bce6d392aff73972cc443f073ce37fc5e757159e702f3598ff8ae25"
+    },
+    "modes/debugging.md": {
+      "chars": 6074,
+      "sha256": "b0669341e9dc9c19fec01927cc2d445781e2a7c9fb1f45eb0618d8ea5c24e023"
+    },
+    "modes/design.md": {
+      "chars": 6138,
+      "sha256": "81262df80c31d7187c06ca69eaa3610749fc31b22d39c3959b8c9a9d7771dbbc"
+    },
+    "modes/review.md": {
+      "chars": 6603,
+      "sha256": "c0c68d6afcf9e387db26fb2bfde5eb78accd90af74bb4e99be3971c75f0f7b68"
+    },
+    "templates/environments.md": {
+      "chars": 1098,
+      "sha256": "d3e6750cd95a867bc0065cbf8204d8941bf33a2b116eb930c07932816c6f1669"
+    }
+  },
+  "managed": {
+    "codex": "<!-- loopstack:begin -->\n保留项目约束。对照本端和共享指南指纹，已有会话不重复读取未变内容。首次或入口指纹变化时读取本端 LoopStack 入口，其他变更按需重读，不因刷新扩大权限。\n\n- [Codex](/Users/example/.loopstack/current/adapters/codex/AGENTS.md) AGENTS=1badd6f0db64 model_profiles=38fce8d248ad qoder/worker=65c9c0b8dcf0\n- core/ agent_selection=d46256d86559 engineering=d61b1840e78f project_iteration=77d9d7630174 project_workflow=e5e65dd52d46\n- modes/ coding=1b7d111c2bce debugging=b0669341e9dc design=81262df80c31 review=c0c68d6afcf9\n- evolution/workflow_evolution.md=adfe4c67bed1\n- templates/environments.md=d3e6750cd95a\n<!-- loopstack:end -->\n",
+    "antigravity": "<!-- loopstack:begin -->\n保留项目约束。对照本端和共享指南指纹，已有会话不重复读取未变内容。首次或入口指纹变化时读取本端 LoopStack 入口，其他变更按需重读，不因刷新扩大权限。\n\n- [Antigravity](/Users/example/.loopstack/current/adapters/antigravity/AGENTS.md) AGENTS=7e7cd4a5598e model_profiles=bc848a29c0d0\n- core/ agent_selection=d46256d86559 engineering=d61b1840e78f project_iteration=77d9d7630174 project_workflow=e5e65dd52d46\n- modes/ coding=1b7d111c2bce debugging=b0669341e9dc design=81262df80c31 review=c0c68d6afcf9\n- evolution/workflow_evolution.md=adfe4c67bed1\n- templates/environments.md=d3e6750cd95a\n<!-- loopstack:end -->\n"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "R01": [],
+  "R02": [
+    "core/engineering.md",
+    "adapters/codex/model_profiles.md",
+    "modes/coding.md",
+    "core/agent_selection.md"
+  ],
+  "R03": [
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md"
+  ],
+  "R04": [
+    "core/engineering.md",
+    "adapters/codex/model_profiles.md",
+    "modes/design.md",
+    "core/agent_selection.md"
+  ],
+  "R05": [
+    "core/engineering.md",
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md",
+    "modes/design.md"
+  ],
+  "R06": [
+    "core/engineering.md",
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md"
+  ],
+  "R07": [
+    "adapters/codex/model_profiles.md",
+    "core/engineering.md",
+    "core/agent_selection.md"
+  ],
+  "R08": [
+    "adapters/antigravity/model_profiles.md"
+  ],
+  "E01": [
+    "core/engineering.md",
+    "core/agent_selection.md",
+    "adapters/codex/model_profiles.md"
+  ],
+  "E02": [
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md",
+    "modes/design.md",
+    "core/engineering.md"
+  ],
+  "E03": [
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md",
+    "modes/design.md",
+    "core/engineering.md"
+  ],
+  "E04": [
+    "core/agent_selection.md",
+    "adapters/codex/model_profiles.md",
+    "core/engineering.md"
+  ],
+  "Q01": [],
+  "Q02": [
+    "core/engineering.md",
+    "modes/coding.md",
+    "modes/debugging.md"
+  ],
+  "Q03": [
+    "core/engineering.md",
+    "modes/review.md",
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md"
+  ],
+  "Q04": [
+    "core/engineering.md",
+    "modes/review.md",
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md"
+  ],
+  "Q05": [
+    "core/engineering.md",
+    "modes/review.md",
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md"
+  ],
+  "Q06": [
+    "core/engineering.md",
+    "modes/review.md",
+    "adapters/codex/model_profiles.md"
+  ],
+  "C01": [
+    "core/engineering.md",
+    "core/project_iteration.md",
+    "adapters/codex/model_profiles.md",
+    "core/agent_selection.md",
+    "core/project_workflow.md"
+  ],
+  "C02": [],
+  "Q07": [],
+  "R09": [],
+  "R10": [
+    "adapters/antigravity/model_profiles.md",
+    "core/agent_selection.md",
+    "core/engineering.md"
+  ],
+  "R11": [
+    "adapters/antigravity/model_profiles.md",
+    "core/agent_selection.md"
+  ],
+  "I01": [],
+  "I02": [],
+  "I03": [],
+  "I04": []
+}

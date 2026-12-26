@@ -1,0 +1,7 @@
+interface:
+  display_name: "CodeLoop 任务交接"
+  short_description: "复用任务记录生成跨会话启动提示，或核对现场后接手未完成的任务"
+  default_prompt: "请用 $codeloop-handoff 为新会话整理接续提示，优先引用已有记录。"
+
+policy:
+  allow_implicit_invocation: false

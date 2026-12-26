@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "demo": {
+      "root": "<absolute project directory>",
+      "hosts": ["codex", "antigravity"],
+      "access": "metadata",
+      "authorized_since": "<ISO 8601 timestamp with UTC offset>"
+    }
+  },
+  "gemini_sessions": {},
+  "api_samples": {}
+}

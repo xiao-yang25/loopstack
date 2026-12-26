@@ -1,0 +1,7 @@
+interface:
+  display_name: "CodeLoop 专家团"
+  short_description: "挑战已有方案或根因假设，或让两位主笔独立出案并比较取舍"
+  default_prompt: "请用 $codeloop-council 讨论当前议题，按现有分工选择合适的模式。"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "CodeLoop 项目接入"
+  short_description: "初始化新项目，或检查已有工程并按授权补齐必要的开发与验收入口"
+  default_prompt: "请用 $codeloop-init 检查当前项目，先只读给出最小接入建议。"
+
+policy:
+  allow_implicit_invocation: false

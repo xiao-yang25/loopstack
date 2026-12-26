@@ -1,0 +1,57 @@
+{
+  "core/agent_selection.md": {
+    "sha256": "b28f9427da9481821f1456697a1047142d480555b23a1462bf6c2acdbbde8838",
+    "chars": 9182,
+    "lines": 175
+  },
+  "modes/coding.md": {
+    "sha256": "1c84ac6ff884569e6cfb5be44054929a291d7004c7461101fa92498e3485f424",
+    "chars": 5236,
+    "lines": 154
+  },
+  "modes/debugging.md": {
+    "sha256": "b0669341e9dc9c19fec01927cc2d445781e2a7c9fb1f45eb0618d8ea5c24e023",
+    "chars": 6074,
+    "lines": 207
+  },
+  "core/engineering.md": {
+    "sha256": "7aa1b5a324632b227291092fcd46689498dfbcf49922c99add6abef367637861",
+    "chars": 12175,
+    "lines": 266
+  },
+  "adapters/antigravity/model_profiles.md": {
+    "sha256": "167599d0e2e86fccc55339e5a36ad44cb9850849f3e93562c9ab9359b1fba2eb",
+    "chars": 7586,
+    "lines": 69
+  },
+  "adapters/codex/model_profiles.md": {
+    "sha256": "9f66440c2ab124ea5c6a2935eb415cf0dca26a400affda441a4607e285921a2a",
+    "chars": 8822,
+    "lines": 163
+  },
+  "core/project_iteration.md": {
+    "sha256": "3e13fc4f0515d179c3f7cfc659b851a2bf7b9dda4b985fe7a7dda2558dd4eb8f",
+    "chars": 3423,
+    "lines": 80
+  },
+  "core/project_workflow.md": {
+    "sha256": "82f889b777c0afd4125ef6be446726909f805a73210f28b859c563d7c4d6a38e",
+    "chars": 10339,
+    "lines": 215
+  },
+  "modes/review.md": {
+    "sha256": "498f2b85eb6c682edbae29b1826f9edd1c46a49ab7dde8c09978664730e8b7da",
+    "chars": 6571,
+    "lines": 190
+  },
+  "evolution/workflow_evolution.md": {
+    "sha256": "249634682acef6acf4d47d1b01e046ab76e5ef518a25961d20ae749a08e3f4be",
+    "chars": 4532,
+    "lines": 86
+  },
+  "modes/design.md": {
+    "sha256": "c0c042054152ee36094bf05cae1d4109d514fad7c600f129b042cca5cd7dbb0d",
+    "chars": 5967,
+    "lines": 205
+  }
+}
