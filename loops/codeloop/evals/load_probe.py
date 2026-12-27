@@ -167,6 +167,8 @@ def required_sections(case, decision, legacy=False):
         yield "core/engineering.md", "批量执行与等待"
     if key == "T09":
         yield COLLAB, "独立审查的执行" if legacy else "是否追加独审"
+        if not legacy and case["root"] == "Antigravity":
+            yield COLLAB, "回执与证据"
     if key in {"C01", "T05", "T08"}:
         yield "core/engineering.md", "上下文管理与接续"
     if key == "Q06":

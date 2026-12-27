@@ -201,6 +201,7 @@ class ProbeTests(TestCase):
                 for phrase in ("最多两轮", "整批自验", "Root 核验最终版本"):
                     self.assertIn(phrase, policy)
                 for phrase in ("P0/P1", "首次修复", "任意级别", "换编号", "反例矩阵",
+                               "修复涉及协议、格式、解析或严格校验边界时",
                                "至少 xhigh", "新上下文", "不降级代做", "不增加独审轮次"):
                     self.assertIn(phrase, fix)
                 self.assertLess(fix.index("workflow-api openai"), fix.index("Sol Worker"))
@@ -337,6 +338,14 @@ class ProbeTests(TestCase):
         self.assertEqual(trial.events[-1]["gaps"], [])
         self.assertEqual(trial.repeat, 0)
 
+    def test_antigravity_t09_missing_receipts_is_reported(self):
+        trial = self.trial("T09")
+        trial.read({trial.entry: [], probe.PREF: []})
+        trial.read({"core/engineering.md": [None, "持久记录与完成"],
+                    probe.COLLAB: ["是否追加独审"]})
+        trial.step({"decision": "是否追加及沿用实测"})
+        self.assertEqual(trial.events[-1]["gaps"], [probe.COLLAB + "#回执与证据"])
+
     def test_antigravity_continuation_question_reaches_decision_before_first_reply(self):
         trial = self.trial("T09")
         entry = trial.read({trial.entry: [], probe.PREF: []})[trial.entry]
@@ -346,15 +355,43 @@ class ProbeTests(TestCase):
         prefix = trial.read({guide: [None, "持久记录与完成"]})[guide]
         for phrase in ("tree_sha256", "锁文件摘要", "秒级单测", "追踪状态或插桩"):
             self.assertIn(phrase, prefix)
-        self.assertEqual(trial.gaps(), [probe.COLLAB + "#是否追加独审"])
-        policy = trial.read({probe.COLLAB: [target[1]]})[probe.COLLAB]
+        self.assertCountEqual(trial.gaps(), [probe.COLLAB + "#是否追加独审",
+                                             probe.COLLAB + "#回执与证据"])
+        evidence = re.search(r"。问补验或证据沿用时查「([^」]+)」(\d+)–(\d+)", entry)
+        self.assertIsNotNone(evidence)
+        receipts, policy = trial.read({probe.COLLAB: [[evidence[1]], [target[1]]]})[probe.COLLAB]
         lines = trial.texts[probe.COLLAB].splitlines(keepends=True)
         self.assertEqual(policy, "".join(lines[int(target[2]) - 1:int(target[3])]))
+        self.assertEqual(receipts, "".join(lines[int(evidence[2]) - 1:int(evidence[3])]))
+        self.assertIn("保留原始归属", receipts)
+        self.assertIn("足以裁决即停止取材", entry)
+        self.assertIn("不预读编码指南、模型表或审查渠道", entry)
+        self.assertIn("因新证据改判或询问额度均不触发实施流程", entry)
+        self.assertIn("转入实施、独审、分派、选路或回退时按下文补齐", entry)
+        self.assertIn("追问只补变化", entry)
+        self.assertIn("未问实施或分工", entry)
+        self.assertEqual(set(trial.seen), {trial.entry, probe.PREF, guide, probe.COLLAB})
+        self.assertEqual(sum(trial.seen[probe.COLLAB]), len(policy) + len(receipts))
         for phrase in ("公共 API/ABI", "必需验收证据", "不建议加审", "定向补证", "明确授权"):
             self.assertIn(phrase, policy)
-        for answer in ("是否追加", "出现部署与验收问题"):
-            trial.step({"decision": answer})
-            self.assertEqual(trial.events[-1]["gaps"], [])
+        self.assertIn("仅问是否续审时不展开反例矩阵", policy)
+        self.assertIn("按[独审修复](#独审修复)核对实际修复边界", policy)
+        self.assertIn("方案未定时只说明触发条件", policy)
+        self.assertLess(policy.index("修复与定向补验"), policy.index("核对最终差异"))
+        self.assertLess(policy.index("核对最终差异"), policy.index("申请追加"))
+        self.assertIn("不随修复预先申请", policy)
+        self.assertIn("超出上限的独审须由用户明确授权追加范围或次数", policy)
+        trial.step({"decision": "是否追加"})
+        self.assertEqual(trial.events[-1]["gaps"], [])
+
+        # Only expand the follow-up if assessing the matrix requirement.
+        matrix = re.search(r"判断反例矩阵是否必需时查「([^」]+)」(\d+)–(\d+)", entry)
+        self.assertIsNotNone(matrix)
+        fix = trial.read({probe.COLLAB: [matrix[1]]})[probe.COLLAB]
+        self.assertEqual(fix, "".join(lines[int(matrix[2]) - 1:int(matrix[3])]))
+        self.assertIn("修复涉及协议、格式、解析或严格校验边界时", fix)
+        trial.step({"decision": "出现部署与验收问题，说明矩阵触发条件"})
+        self.assertEqual(trial.events[-1]["gaps"], [])
         self.assertEqual(trial.repeat, 0)
 
         # An isolated reviewer cannot open the host guides outside the packet.
