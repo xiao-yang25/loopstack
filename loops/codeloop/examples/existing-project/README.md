@@ -1,5 +1,7 @@
 # 接手已有项目，定位重复投递
 
+[English example](#retry-example) · [简体中文](#已有材料)
+
 一个 RPC 客户端超时后重试。看板显示两次发送，业务方报告同一请求扣减了两次库存。先查清楚哪一层发生了重复。
 
 下面是一个虚构仓库的最小材料。可把材料和提示一起发给 Agent 做只读分析，也可将路径换成自己项目的实际入口。
@@ -41,3 +43,46 @@ def send(payload):
 获得修复授权后，将 ID 的生成移到首次调用之前，复用同一个值。再用两次独立业务调用确认 ID 仍然不同。已有测试入口可以承载这些断言，无需新建测试框架。
 
 若换会话继续，直接引用原任务中的上述结论。缺少记录时再用[交接模板](../../templates/handoff.md)，把「真实库存提交次数待核对」留给下一位执行者。
+
+## Retry example
+
+Copy the block below into a new session.
+
+- **From a checkout**, open the LoopStack repository root in your host. For Antigravity, change `adapters/codex/` to `adapters/antigravity/` on the first line.
+- **After installation**, omit the first line if your host already loaded CodeLoop. Otherwise, replace the path with the [full path to the installed adapter](../../README.md#investigate-a-bug-in-your-own-project).
+
+```text
+Follow loops/codeloop/adapters/codex/AGENTS.md.
+Reply in English. Use only the fictional case below as evidence.
+Do not edit files, run the code, or contact external services.
+
+The client logged two attempts for one order. The warehouse team reports that
+stock was deducted twice. Retries must keep the original request ID.
+The server deduplicates requests by ID within a tenant. Each call to new_id()
+returns a different ID. The payload stays the same. The only test checks that
+the retry succeeds.
+
+def send(payload):
+    try:
+        return rpc(new_id(), payload)
+    except TimeoutError:
+        return rpc(new_id(), payload)
+
+Where does the code break the contract? What would you need from the server
+to confirm the reported inventory change? Describe a minimal offline test.
+```
+
+### Check the answer
+
+The client generates a fresh ID on each attempt. If both sends reach the server, even correct deduplication treats them as separate requests. To confirm a double decrement, look for two committed inventory changes tied to the same order and tenant.
+
+For an offline test, replace `rpc` with a fake that records every request ID and deducts one unit of stock only the first time it sees each ID. On the first call, deduct the unit and then raise `TimeoutError` to simulate a lost response. On the retry, apply the same ID check and return success.
+
+| Observation | Original client | Corrected client |
+| --- | --- | --- |
+| Calls to `rpc` | 2 | 2 |
+| Request IDs | Different | Identical |
+| Units deducted by the fake | 2 | 1 |
+| Result | Retry succeeds | Retry succeeds |
+
+The existing success check passes in both cases. Comparing the IDs catches the bug. Once a fix is authorized, generate the ID before the first call and reuse it for the retry. Check that two separate orders still get different IDs.

@@ -1,5 +1,7 @@
 # 安装 CodeLoop
 
+[English](installation.en.md) · **简体中文**
+
 从可信的 LoopStack 仓库根目录运行命令。安装器支持 macOS 和 Linux，需要 Python 3.11 或更高版本。先用 `python3 --version` 核对解释器。以下示例以个人安装为例。
 
 ```sh

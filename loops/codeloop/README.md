@@ -1,5 +1,7 @@
 # CodeLoop
 
+[English quick start](#english-quick-start) · [简体中文](#从一次排障开始)
+
 **一套面向 Codex 和 Antigravity 的自进化工程工作流。**
 
 CodeLoop 的愿景是让团队在一个项目中解决过的问题，成为下一个项目可以复用的经验。开发者决定目标和取舍，Agent 按项目约束执行，团队用可复现的结果验收。
@@ -29,3 +31,33 @@ CodeLoop 的愿景是让团队在一个项目中解决过的问题，成为下�
 ## 继续探索
 
 [文档导航](docs/README.md) · [工作原理](docs/architecture.md) · [专家团](docs/council.md) · [案例与 Skill](examples/README.md) · [更新记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)
+
+## English quick start
+
+CodeLoop helps teams turn a bug they fixed in one project into a check they can reuse in the next. You choose the task and set limits on what the agent may do. The agent follows the project's rules and reports what it could verify.
+
+**Trying CodeLoop for the first time?** The [retry example](examples/existing-project/README.md#retry-example) includes a small Python client, a prompt, and a way to check the answer. You can use it without installing anything.
+
+For installation instructions in English, open `docs/installation.en.md` at the root of the LoopStack repository. The [detailed installation guide](docs/installation.md) and the adapter instructions are in Chinese.
+
+### Investigate a bug in your own project
+
+Open a session in your project. Replace `<symptom>` with what you observed and what you expected to happen.
+
+- **Without installation**, replace `<adapter-file>` with the absolute path to [`adapters/codex/AGENTS.md`](adapters/codex/AGENTS.md) or [`adapters/antigravity/AGENTS.md`](adapters/antigravity/AGENTS.md) under `loops/codeloop/` in your LoopStack checkout.
+- **After installation**, omit the first line if your host already loaded the adapter. Otherwise, use the same adapter path under `.loopstack/current/` in your home directory or project root.
+
+```text
+Follow <adapter-file>.
+Reply in English. Investigate this issue using only local files.
+<symptom>
+Trace the relevant call path and identify possible causes.
+What evidence would distinguish the possible causes?
+Propose the smallest offline test. Do not edit files or contact external services.
+```
+
+### Turn a finding into a review check
+
+Suppose the investigation shows that two concurrent requests can both pass a duplicate check. Keep a test that reproduces the race. If the same mistake recurs across projects, add a review question asking what prevents both requests from committing. Compare the old and new guidance on the same examples, including safe retries, to see whether reviewers catch the race without raising false alarms.
+
+Your team decides which findings become shared rules. Installation does not schedule periodic workflow reviews. See the [workflow diagram](docs/evolution.md) and [evaluation guide](evals/README.md) for details in Chinese.
